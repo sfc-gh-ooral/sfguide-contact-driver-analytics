@@ -18,8 +18,6 @@ This is a Snowflake example on **synthetic data** for Northwind Financial, a fic
 | AI Insights | Executive summary, four findings, and four recommendations for the selected line of business and time window | `AI_COMPLETE` (`llama3.3-70b`) with a structured-output schema, called on demand over aggregated totals (bind variables only) |
 | Sample / Live switch | Header switch that always shows which mode is on. Live with no connection shows setup steps instead of asking for credentials | `/api/mode` reports whether `.env.local` is configured; live errors are shown, never replaced by sample data |
 
-Every AI output is labeled: **Sample AI response** / **Sample data** in Sample mode, **Powered by &lt;function&gt;** in Live mode. In Sample mode, AI Insights waits 4 to 8 seconds and shows the same staged steps as the live path; in Live mode it shows those steps with no added delay and reports the measured latency.
-
 ### Story on this synthetic data set
 
 Over the quarter, **Fee Question** calls grow from 8.9% of calls in the first week to 26.5% in the latest week, and become the top driver. In the past month, Complaint calls escalate 72.3% of the time, and Technical Support about 30%. The AI Insights panel should surface both. These numbers hold **on this synthetic data set** only.
@@ -87,9 +85,7 @@ The app connects as `CONTACT_DRIVER_ROLE`, which can only read the three objects
 | `V_CALL_DRIVER_ANALYSIS` | View | Weekly totals by line of business, product, segment, and caller type |
 | `V_TREND_SUMMARY` | View | Weekly calls, sentiment, escalations, escalation rate, and duration |
 
-`CALL_TRANSCRIPTS` columns: `CALL_ID`, `CALL_DATE` (DATE), `CALL_TIME` (TIME), `DURATION_SECONDS`, `LINE_OF_BUSINESS`, `PRODUCT_CATEGORY`, `CUSTOMER_SEGMENT`, `CALLER_TYPE`, `CALL_DISPOSITION`, `CALL_REASON`, `TRANSCRIPT`, `SENTIMENT_SCORE` (FLOAT, -1 to 1), `AI_SUMMARY`, `AI_DRIVER`, `ESCALATED` (BOOLEAN).
-
-**Sample vs. live numbers.** Setup generates the same calls as Sample mode, and Sample mode uses the Cortex outputs captured from a live run, so every count, rate, and score matches on the dashboard and drivers tab. Two things can differ: if you re-run setup, `AI_COMPLETE` and `AI_CLASSIFY` may word a summary or pick a label slightly differently; and the AI Insights text is written by `AI_COMPLETE` in Live mode but scripted in Sample mode.
+**Sample vs. live numbers.** Counts, rates, and scores match; AI wording can differ, as the [build guide](BUILD-GUIDE.md#architecture) explains.
 
 **Cleanup:** run [`sql/cleanup.sql`](sql/cleanup.sql). It drops the database, warehouse, and role. If you registered a key only for this example, also run `ALTER USER <YOUR_USER> UNSET RSA_PUBLIC_KEY;` (or `RSA_PUBLIC_KEY_2`).
 
@@ -121,17 +117,24 @@ The warehouse suspends after 60 seconds idle. Run cleanup when you're done.
 - "Replace the template-level enrichment in `sql/setup.sql` with per-call `SNOWFLAKE.CORTEX.SENTIMENT`, `AI_CLASSIFY`, and `AI_COMPLETE` on my transcript table, as an incremental dynamic table, and estimate the token cost for my daily call volume."
 - "Add an `AI_DRIVER` breakdown to the Contact Drivers tab and a repeat-caller metric (same customer within 7 days), in both `lib/mock-source.ts` and `lib/snowflake.ts`, so Sample and Live mode stay in sync."
 
+For the full walkthrough, see [Build it with CoCo](BUILD-GUIDE.md#build-it-with-coco).
+
+## How it works
+
+- **Enrichment in setup:** `SNOWFLAKE.CORTEX.SENTIMENT`, `AI_COMPLETE`, and `AI_CLASSIFY` score, summarize, and label each transcript once; `CALL_TRANSCRIPTS` joins them onto every call.
+- **Views:** `V_CALL_DRIVER_ANALYSIS` and `V_TREND_SUMMARY` hold the weekly totals the dashboard reads.
+- **AI Insights:** `AI_COMPLETE` with a structured-output schema, on aggregated totals only.
+- **Data layer:** `lib/mode.ts` picks Sample (`lib/mock-source.ts`) or Live (`app/api/` through `lib/snowflake.ts`), as the read-only `CONTACT_DRIVER_ROLE` with bind variables.
+
+For the architecture, KPI definitions, and how to adapt the pack with Cortex Code, see [BUILD-GUIDE.md](BUILD-GUIDE.md).
+
 ## Project layout
 
 ```text
+BUILD-GUIDE.md          Architecture, KPI definitions, build with CoCo, map your data
 app/                    Next.js App Router page and API routes (/api/mode, trends, segments, drivers, transcripts, insights)
 components/             ModeChip (Sample/Live switch), Reasoning (staged steps), transcript modal, ui/ (badges, shadcn/ui)
-lib/synthetic.ts        Seeded call generator shared with sql/setup.sql
-lib/sample-ai.ts        Cortex outputs captured from a live run (Sample mode)
-lib/mock-source.ts      Sample mode data source (runs in the browser)
-lib/snowflake.ts        Live mode: connection (key pair, SSO, password, SPCS OAuth), queries, AI_COMPLETE
-lib/contact-data.ts     Types, input parsing, insight stats and prompt
-lib/mode.ts             Runtime Sample/Live choice
+lib/                    Seeded call generator, Sample and Live data sources, shared types and prompt
 sql/                    setup.sql, cleanup.sql
 scripts/                generate-sql.mjs, build-hosted-example.mjs, capture-screenshots.mjs
 docs/                   GitHub Pages guide, images/, catalog/, and the /try/ static example
