@@ -60,7 +60,7 @@ flowchart LR
 
 **Sample and Live match.** Sample mode uses the Cortex outputs captured from a live run, so every count, rate, and score matches. If you re-run setup, `AI_COMPLETE` and `AI_CLASSIFY` may word a summary or pick a label slightly differently, and AI Insights text is scripted in Sample mode.
 
-**Every AI output is labeled:** Sample AI response or Sample data in Sample mode, Powered by the function name in Live mode, with measured latency.
+**Every AI output is labeled:** Sample AI response or Sample data in Sample mode, Powered by the function name in Live mode, with measured latency. In Sample mode, AI Insights waits 4 to 8 seconds and shows the same staged steps as the live path.
 
 ## KPIs
 
