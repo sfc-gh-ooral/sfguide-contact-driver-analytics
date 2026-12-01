@@ -15,10 +15,10 @@ const INFO: Record<CortexFunction, { label: string; icon: React.ReactNode; descr
     where: "AI_COMPLETE(model, prompt, model_parameters, response_format)",
   },
   SENTIMENT: {
-    label: "CORTEX.SENTIMENT",
+    label: "AI_COMPLETE score",
     icon: <BarChart3 className="h-3 w-3" />,
-    description: "Scores each transcript from -1 (negative) to 1 (positive). Computed once in sql/setup.sql.",
-    where: "SNOWFLAKE.CORTEX.SENTIMENT(transcript)",
+    description: "Scores each transcript from -1 (negative) to 1 (positive) with AI_COMPLETE structured output. Computed once in sql/setup.sql.",
+    where: "AI_COMPLETE(model, prompt, response_format => TYPE OBJECT(score FLOAT))",
   },
   AI_CLASSIFY: {
     label: "AI_CLASSIFY",

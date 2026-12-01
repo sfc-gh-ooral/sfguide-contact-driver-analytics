@@ -46,7 +46,7 @@ flowchart LR
 | Snowflake capability | Where it's used |
 |---|---|
 | SQL functions `SYN_XS`, `SYN_HASH`, `SYN_IDX` | Generate the same 2,857 calls as Sample mode from a deterministic hash |
-| `SNOWFLAKE.CORTEX.SENTIMENT` | `SENTIMENT_SCORE`, from -1 to 1, per transcript, computed once in setup |
+| `AI_COMPLETE` (structured output) | `SENTIMENT_SCORE`, from -1 to 1, per transcript, computed once in setup |
 | `AI_COMPLETE` | Two-sentence supervisor summary per transcript in setup (`llama3.3-70b`, temperature 0); executive summary, findings, and recommendations on demand on AI Insights, with a structured-output schema |
 | `AI_CLASSIFY` | `AI_DRIVER` label from six driver categories, shown on each call for comparison |
 | Views | Weekly totals by line of business, product, segment, and caller type, and the weekly trend |
@@ -86,7 +86,7 @@ Open the cloned repository in Cortex Code and work through these phases. Each en
    Done when the live numbers match the table above.
 3. **Map your data.** "Using the Map your data table in BUILD-GUIDE.md, build a view over my contact-center tables with the `CALL_TRANSCRIPTS` columns. Don't change any source objects, and list the columns that hold personal data."
    Done when the view returns rows with the pack's column names and the dashboard loads on it.
-4. **Adapt the KPIs and screens.** "Score each call's transcript with `SNOWFLAKE.CORTEX.SENTIMENT`, `AI_CLASSIFY`, and `AI_COMPLETE` as an incremental dynamic table, add a repeat-caller metric, and keep `lib/mock-source.ts` and `lib/snowflake.ts` in sync."
+4. **Adapt the KPIs and screens.** "Score each call's transcript with `AI_COMPLETE` (sentiment score and summary) and `AI_CLASSIFY` as an incremental dynamic table, add a repeat-caller metric, and keep `lib/mock-source.ts` and `lib/snowflake.ts` in sync."
    Done when the KPI table above matches your definitions and Sample and Live agree.
 5. **Tighten governance.** "Add a masking policy on `TRANSCRIPT` and any customer identifiers, a row access policy by line of business for our team roles, and test every role."
    Done when each role sees only its lines of business and no role outside the contact-center team reads raw transcripts.
