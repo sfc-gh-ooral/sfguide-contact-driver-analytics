@@ -2,7 +2,7 @@
 
 Find what's driving repeat calls and escalations in a financial services contact center. The app connects call volume, sentiment, and escalations by line of business, product, segment, and call reason, lets you drill into individual calls with an AI summary, and drafts an executive summary with recommendations.
 
-This is a Snowflake example on **synthetic data** for Northwind Financial, a fictional firm: a Next.js app with a no-account Sample mode and a Live mode that runs on Snowflake with `SNOWFLAKE.CORTEX.SENTIMENT`, `AI_CLASSIFY`, and `AI_COMPLETE`.
+This is a Snowflake example on **synthetic data** for Northwind Financial, a fictional firm: a Next.js app with a no-account Sample mode and a Live mode that runs on Snowflake with `AI_COMPLETE` and `AI_CLASSIFY`.
 
 **[Try the hosted example](https://sfc-gh-ooral.github.io/sfguide-contact-driver-analytics/try/)** · **[Guide](https://sfc-gh-ooral.github.io/sfguide-contact-driver-analytics/)**
 
@@ -12,9 +12,9 @@ This is a Snowflake example on **synthetic data** for Northwind Financial, a fic
 
 | Screen | What you see | Snowflake capability (Live mode) |
 | --- | --- | --- |
-| KPI cards and trend | Calls, average sentiment, escalations, and duration for the latest week; 13-week call volume; share of calls by line of business | `V_TREND_SUMMARY` and `V_CALL_DRIVER_ANALYSIS` views; sentiment from `SNOWFLAKE.CORTEX.SENTIMENT` |
+| KPI cards and trend | Calls, average sentiment, escalations, and duration for the latest week; 13-week call volume; share of calls by line of business | `V_TREND_SUMMARY` and `V_CALL_DRIVER_ANALYSIS` views; sentiment scored by `AI_COMPLETE` |
 | Contact drivers | Last 4 weeks by line of business, product, segment, and caller type, with volume, AI sentiment, and resolution rate | `V_CALL_DRIVER_ANALYSIS` |
-| Call drill-down | Click any card, chart point, slice, or row to list its calls; open one for the transcript, sentiment, AI summary, and AI driver label | `CALL_TRANSCRIPTS` with `SNOWFLAKE.CORTEX.SENTIMENT`, `AI_COMPLETE` (summary), and `AI_CLASSIFY` (driver) computed in setup |
+| Call drill-down | Click any card, chart point, slice, or row to list its calls; open one for the transcript, sentiment, AI summary, and AI driver label | `CALL_TRANSCRIPTS` with `AI_COMPLETE` (sentiment score and summary) and `AI_CLASSIFY` (driver) computed in setup |
 | AI Insights | Executive summary, four findings, and four recommendations for the selected line of business and time window | `AI_COMPLETE` (`llama3.3-70b`) with a structured-output schema, called on demand over aggregated totals (bind variables only) |
 | Sample / Live switch | Header switch that always shows which mode is on. Live with no connection shows setup steps instead of asking for credentials | `/api/mode` reports whether `.env.local` is configured; live errors are shown, never replaced by sample data |
 
@@ -26,7 +26,7 @@ Over the quarter, **Fee Question** calls grow from 8.9% of calls in the first we
 
 - **Node.js 20.9 or later** (tested with Node 22.23). Scripts that regenerate SQL or screenshots need Node 22.18+.
 - **For Live mode:** a Snowflake account on any edition (no Enterprise-only features are used; tested in AWS US East 1, November 2026) and a role that can create roles, warehouses, and databases (`ACCOUNTADMIN`, or `SECURITYADMIN` + `SYSADMIN`).
-- **Cortex AI functions:** `SNOWFLAKE.CORTEX.SENTIMENT`, `AI_CLASSIFY`, and `AI_COMPLETE` with `llama3.3-70b`. If a function or model isn't available in your region, enable [cross-region inference](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cross-region-inference) (`ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION';`, ACCOUNTADMIN) or set `CORTEX_MODEL` and the model in `sql/setup.sql` to one that is available.
+- **Cortex AI functions:** `AI_COMPLETE` (with `llama3.3-70b`) and `AI_CLASSIFY`. If a function or model isn't available in your region, enable [cross-region inference](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cross-region-inference) (`ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION';`, ACCOUNTADMIN) or set `CORTEX_MODEL` and the model in `sql/setup.sql` to one that is available.
 - Tested with Next.js 16.1.6, React 19.2.3, snowflake-sdk 2.3.4, Snowflake 10.42.
 
 ## Quick start: no account
@@ -80,7 +80,7 @@ The app connects as `CONTACT_DRIVER_ROLE`, which can only read the three objects
 | `TRANSCRIPT_TEMPLATES` | Table | 10 fictional call transcripts and their call reason |
 | `SYN_XS`, `SYN_HASH`, `SYN_IDX` | SQL functions | Deterministic hash used to generate the calls (same as `lib/synthetic.ts`) |
 | `CALLS` | Table | 2,857 synthetic calls: date, time, duration, line of business, product, segment, caller type, disposition, template, escalated |
-| `TRANSCRIPT_AI` | Table | One row per template: `SENTIMENT_SCORE` (`SNOWFLAKE.CORTEX.SENTIMENT`), `AI_SUMMARY` (`AI_COMPLETE`), `AI_DRIVER` (`AI_CLASSIFY`) |
+| `TRANSCRIPT_AI` | Table | One row per template: `SENTIMENT_SCORE` (`AI_COMPLETE` structured output, -1 to 1), `AI_SUMMARY` (`AI_COMPLETE`), `AI_DRIVER` (`AI_CLASSIFY`) |
 | `CALL_TRANSCRIPTS` | Table | What the app reads: calls joined to transcripts and Cortex outputs |
 | `V_CALL_DRIVER_ANALYSIS` | View | Weekly totals by line of business, product, segment, and caller type |
 | `V_TREND_SUMMARY` | View | Weekly calls, sentiment, escalations, escalation rate, and duration |
@@ -114,14 +114,14 @@ The warehouse suspends after 60 seconds idle. Run cleanup when you're done.
 ## Customize with Cortex Code
 
 - "Explain this pack's data model and map `CALL_TRANSCRIPTS` to my contact-center tables without changing any objects. Propose a least-privilege role and a validation plan first."
-- "Replace the template-level enrichment in `sql/setup.sql` with per-call `SNOWFLAKE.CORTEX.SENTIMENT`, `AI_CLASSIFY`, and `AI_COMPLETE` on my transcript table, as an incremental dynamic table, and estimate the token cost for my daily call volume."
+- "Replace the template-level enrichment in `sql/setup.sql` with per-call `AI_COMPLETE` (sentiment score and summary) and `AI_CLASSIFY` on my transcript table, as an incremental dynamic table, and estimate the token cost for my daily call volume."
 - "Add an `AI_DRIVER` breakdown to the Contact Drivers tab and a repeat-caller metric (same customer within 7 days), in both `lib/mock-source.ts` and `lib/snowflake.ts`, so Sample and Live mode stay in sync."
 
 For the full walkthrough, see [Build it with CoCo](BUILD-GUIDE.md#build-it-with-coco).
 
 ## How it works
 
-- **Enrichment in setup:** `SNOWFLAKE.CORTEX.SENTIMENT`, `AI_COMPLETE`, and `AI_CLASSIFY` score, summarize, and label each transcript once; `CALL_TRANSCRIPTS` joins them onto every call.
+- **Enrichment in setup:** `AI_COMPLETE` and `AI_CLASSIFY` score, summarize, and label each transcript once; `CALL_TRANSCRIPTS` joins them onto every call.
 - **Views:** `V_CALL_DRIVER_ANALYSIS` and `V_TREND_SUMMARY` hold the weekly totals the dashboard reads.
 - **AI Insights:** `AI_COMPLETE` with a structured-output schema, on aggregated totals only.
 - **Data layer:** `lib/mode.ts` picks Sample (`lib/mock-source.ts`) or Live (`app/api/` through `lib/snowflake.ts`), as the read-only `CONTACT_DRIVER_ROLE` with bind variables.

@@ -201,7 +201,7 @@ export function TranscriptModal({ open, onOpenChange, filters, sample }: Transcr
                             {selectedTranscript.SENTIMENT_SCORE.toFixed(3)}
                           </p>
                           <p className="text-[10px] text-center opacity-70">
-                            {sample ? "sample (captured CORTEX.SENTIMENT)" : "via SNOWFLAKE.CORTEX.SENTIMENT"}
+                            {sample ? "sample (captured AI_COMPLETE score)" : "via AI_COMPLETE score"}
                           </p>
                         </div>
                       </div>
@@ -274,7 +274,7 @@ export function TranscriptModal({ open, onOpenChange, filters, sample }: Transcr
                           {selectedTranscript.TRANSCRIPT}
                         </div>
                         <p className="text-[10px] text-muted-foreground mt-2 text-center">
-                          Synthetic transcript. Sentiment, summary, and driver were computed once per transcript template in sql/setup.sql with SNOWFLAKE.CORTEX.SENTIMENT, AI_COMPLETE, and AI_CLASSIFY{sample ? " (captured outputs shown in Sample mode)" : ""}.
+                          Synthetic transcript. Sentiment, summary, and driver were computed once per transcript template in sql/setup.sql with AI_COMPLETE and AI_CLASSIFY{sample ? " (captured outputs shown in Sample mode)" : ""}.
                         </p>
                       </div>
                     </div>
