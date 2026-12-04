@@ -31,7 +31,7 @@ const INFO: Record<CortexFunction, { label: string; icon: React.ReactNode; descr
 export function SampleBadge({ label = "Sample AI response", title }: { label?: string; title?: string }) {
   return (
     <Badge variant="outline" title={title ?? "Sample mode: captured or scripted output, not a live Cortex call"}
-      className="gap-1 border-amber-500/30 bg-amber-500/10 px-1.5 py-0 text-[10px] text-amber-800 dark:text-amber-200">
+      className="gap-1 border-amber-500/30 bg-amber-500/10 px-1.5 py-0 text-[11px] text-amber-800 dark:text-amber-200">
       <FlaskConical className="h-3 w-3" aria-hidden />{label}
     </Badge>
   );
@@ -41,7 +41,7 @@ export function PoweredBy({ fn }: { fn: CortexFunction }) {
   const info = INFO[fn];
   return (
     <Badge variant="outline" title={`${info.description}\n${info.where}`}
-      className="gap-1 border-purple-500/20 bg-purple-500/10 px-1.5 py-0 font-mono text-[10px] text-purple-700 dark:text-purple-200">
+      className="gap-1 border-purple-500/20 bg-purple-500/10 px-1.5 py-0 font-mono text-[11px] text-purple-700 dark:text-purple-200">
       {info.icon}Powered by {info.label}
     </Badge>
   );

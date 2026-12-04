@@ -16,7 +16,8 @@ import { INSIGHT_STEPS, Reasoning, sampleDelayMs } from "@/components/Reasoning"
 import { HOSTED_EXAMPLE, fetchDrivers as loadDrivers, fetchInsights, fetchSegments, fetchTrends } from "@/lib/api-client";
 import { getModeState, type ModeState } from "@/lib/mode";
 import type { Insight } from "@/lib/contact-data";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, BarChart, Bar, Tooltip } from "recharts";
+import { pressable } from "@/lib/utils";
 import { Phone, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, Sparkles, RefreshCw, Info, Brain, Zap, Database, ExternalLink, Clock } from "lucide-react";
 
 interface TrendData {
@@ -142,9 +143,8 @@ export default function Dashboard() {
     return acc;
   }, {} as Record<string, number>);
 
-  const pieData = Object.entries(lobDistribution).map(([name, value]) => ({ name, value }));
-  const COLORS = ["#e91e8c", "#00d4aa", "#ffb800", "#7c4dff", "#ff5252"];
-  const sentimentClass = (s: number) => (s >= 0.3 ? "text-accent" : s < 0 ? "text-destructive" : "");
+  const pieData = Object.entries(lobDistribution).map(([name, value]) => ({ name, value })).sort((x, y) => y.value - x.value);
+  const sentimentClass = (s: number) => (s >= 0.3 ? "text-good" : s < 0 ? "text-destructive" : "");
 
   if (loading) {
     return (
@@ -211,7 +211,8 @@ export default function Dashboard() {
           <div className="max-w-7xl mx-auto px-4 md:px-6 py-2 text-xs flex flex-wrap items-center gap-x-2 gap-y-1">
             <Info className="h-3.5 w-3.5" aria-hidden="true" />
             <strong>Sample mode.</strong>
-            <span>Runs in your browser on synthetic data; no Snowflake account needed. Sentiment, call summaries, and driver labels were captured from a live Cortex run; AI insights are scripted samples.</span>
+            <span className="md:hidden">Synthetic data in your browser.</span>
+            <span className="hidden md:inline">Runs in your browser on synthetic data; no Snowflake account needed. Sentiment, call summaries, and driver labels were captured from a live Cortex run; AI insights are scripted samples.</span>
             <a className="underline underline-offset-2 font-medium" href="https://github.com/sfc-gh-ooral/sfguide-contact-driver-analytics#live-mode-run-it-in-your-account">Run it in your own account</a>
           </div>
         </div>
@@ -226,29 +227,29 @@ export default function Dashboard() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
           <Card 
             className="relative cursor-pointer transition-all hover:shadow-lg hover:border-primary/50 group"
-            onClick={() => openTranscriptModal({ 
+            {...pressable(() => openTranscriptModal({ 
               lob: selectedLob, 
               segment: selectedSegment,
               title: "All Calls" + (selectedLob !== "all" ? ` - ${selectedLob}` : "")
-            })}
+            }), "View all calls")}
           >
             <CardHeader className="pb-2">
               <CardDescription className="flex items-center gap-2">
-                <Phone className="h-4 w-4" /> Calls (latest week)
+                <Phone className="h-4 w-4" /> Calls
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">
+              <CardTitle className="text-2xl md:text-3xl font-bold">
                 {latestTrend?.TOTAL_CALLS?.toLocaleString() || "—"}
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className={`flex items-center text-sm ${callTrend >= 0 ? "text-destructive" : "text-accent"}`}>
+              <div className="flex items-center text-sm text-muted-foreground">
                 {callTrend >= 0 ? <TrendingUp className="h-4 w-4 mr-1" /> : <TrendingDown className="h-4 w-4 mr-1" />}
-                {Math.abs(callTrend).toFixed(1)}% from last week
+                {Math.abs(callTrend).toFixed(1)}% vs last week
               </div>
-              <div className="flex items-center gap-1 text-[10px] text-muted-foreground mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-1 text-[11px] text-muted-foreground mt-2 hidden md:flex">
                 <ExternalLink className="h-3 w-3" />
                 Click to view call transcripts
               </div>
@@ -257,29 +258,29 @@ export default function Dashboard() {
 
           <Card 
             className="relative cursor-pointer transition-all hover:shadow-lg hover:border-primary/50 group"
-            onClick={() => openTranscriptModal({ 
+            {...pressable(() => openTranscriptModal({ 
               lob: selectedLob, 
               segment: selectedSegment,
               title: "All Calls - Sentiment Analysis"
-            })}
+            }), "View sentiment details")}
           >
-            <div className="absolute top-2 right-2 z-10">
+            <div className="absolute top-2 right-2 z-10 hidden md:block">
               <AiBadge fn="SENTIMENT" sample={sample} sampleLabel="Sample data" />
             </div>
             <CardHeader className="pb-2">
               <CardDescription className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4" /> Avg Sentiment
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">
+              <CardTitle className="text-2xl md:text-3xl font-bold">
                 {latestTrend?.OVERALL_SENTIMENT?.toFixed(2) || "—"}
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className={`flex items-center text-sm ${sentimentTrend >= 0 ? "text-accent" : "text-destructive"}`}>
+              <div className={`flex items-center text-sm ${sentimentTrend >= 0 ? "text-good" : "text-destructive"}`}>
                 {sentimentTrend >= 0 ? <TrendingUp className="h-4 w-4 mr-1" /> : <TrendingDown className="h-4 w-4 mr-1" />}
-                {sentimentTrend >= 0 ? "+" : ""}{sentimentTrend.toFixed(2)} vs last week (-1 to 1 scale)
+                {sentimentTrend >= 0 ? "+" : ""}{sentimentTrend.toFixed(2)} vs last week
               </div>
-              <div className="flex items-center gap-1 text-[10px] text-muted-foreground mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-1 text-[11px] text-muted-foreground mt-2 hidden md:flex">
                 <ExternalLink className="h-3 w-3" />
                 Click to view sentiment details
               </div>
@@ -288,18 +289,18 @@ export default function Dashboard() {
 
           <Card 
             className="relative cursor-pointer transition-all hover:shadow-lg hover:border-primary/50 group"
-            onClick={() => openTranscriptModal({ 
+            {...pressable(() => openTranscriptModal({ 
               lob: selectedLob, 
               segment: selectedSegment,
               escalated: true,
               title: "Escalated Calls" + (selectedLob !== "all" ? ` - ${selectedLob}` : "")
-            })}
+            }), "View escalated calls")}
           >
             <CardHeader className="pb-2">
               <CardDescription className="flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4" /> Escalations
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">
+              <CardTitle className="text-2xl md:text-3xl font-bold">
                 {latestTrend?.TOTAL_ESCALATIONS?.toLocaleString() || "—"}
               </CardTitle>
             </CardHeader>
@@ -307,7 +308,7 @@ export default function Dashboard() {
               <div className="text-sm text-muted-foreground">
                 {latestTrend?.ESCALATION_RATE?.toFixed(1)}% escalation rate
               </div>
-              <div className="flex items-center gap-1 text-[10px] text-muted-foreground mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-1 text-[11px] text-muted-foreground mt-2 hidden md:flex">
                 <ExternalLink className="h-3 w-3" />
                 Click to view escalated calls
               </div>
@@ -319,7 +320,7 @@ export default function Dashboard() {
               <CardDescription className="flex items-center gap-2">
                 <Clock className="h-4 w-4" /> Avg Duration
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">
+              <CardTitle className="text-2xl md:text-3xl font-bold">
                 {latestTrend?.AVG_CALL_DURATION_SEC ? `${Math.round(latestTrend.AVG_CALL_DURATION_SEC / 60)}m` : "—"}
               </CardTitle>
             </CardHeader>
@@ -332,17 +333,17 @@ export default function Dashboard() {
         </div>
 
         <Tabs defaultValue="trends" className="space-y-4">
-          <TabsList className="max-w-full overflow-x-auto justify-start">
-            <TabsTrigger value="trends" className="gap-2">
-              <TrendingUp className="h-4 w-4" />
+          <TabsList className="grid w-full grid-cols-3 md:inline-flex md:w-fit">
+            <TabsTrigger value="trends" className="gap-2 text-xs sm:text-sm">
+              <TrendingUp className="hidden sm:block h-4 w-4" />
               Trend Analysis
             </TabsTrigger>
-            <TabsTrigger value="drivers" className="gap-2">
-              <Database className="h-4 w-4" />
+            <TabsTrigger value="drivers" className="gap-2 text-xs sm:text-sm">
+              <Database className="hidden sm:block h-4 w-4" />
               Contact Drivers
             </TabsTrigger>
-            <TabsTrigger value="insights" className="gap-2">
-              <Brain className="h-4 w-4" />
+            <TabsTrigger value="insights" className="gap-2 text-xs sm:text-sm">
+              <Brain className="hidden sm:block h-4 w-4" />
               AI Insights
             </TabsTrigger>
           </TabsList>
@@ -357,7 +358,7 @@ export default function Dashboard() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <ChartContainer config={{ calls: { label: "Calls", color: "var(--chart-1)" } }} className="h-72 max-w-full">
+                  <ChartContainer config={{ calls: { label: "Calls", color: "var(--chart-1)" } }} className="h-72 w-full max-w-full aspect-auto">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={trends}>
                         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -397,23 +398,24 @@ export default function Dashboard() {
                   <div className="flex items-center justify-between">
                     <div>
                       <CardTitle>Distribution by LOB</CardTitle>
-                      <CardDescription>Last 4 weeks · click a segment to drill down</CardDescription>
+                      <CardDescription>Calls by line of business, last 4 weeks · click a bar to drill down</CardDescription>
                     </div>
                   </div>
                 </CardHeader>
                 <CardContent className="flex items-center justify-center">
-                  <ChartContainer config={{}} className="h-72 w-full mx-auto max-md:[&_.recharts-pie-label-text]:text-[11px]">
+                  <ChartContainer config={{}} className="h-72 w-full aspect-auto">
                     <ResponsiveContainer width="100%" height="100%">
-                      <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
-                        <Pie 
-                          data={pieData} 
-                          cx="50%" 
-                          cy="50%" 
-                          outerRadius={narrow ? 55 : 80} 
-                          dataKey="value" 
-                          label={({ name, percent }) => `${name.split(" ")[0]} ${(percent * 100).toFixed(0)}%`} 
-                          labelLine={false}
+                      <BarChart data={pieData} layout="vertical" margin={{ top: 4, right: 40, bottom: 4, left: 0 }}>
+                        <CartesianGrid horizontal={false} strokeDasharray="3 3" stroke="var(--border)" />
+                        <XAxis type="number" hide />
+                        <YAxis type="category" dataKey="name" width={narrow ? 92 : 108} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
+                        <Tooltip formatter={(value: number) => value.toLocaleString()} cursor={{ fill: "var(--muted)" }} />
+                        <Bar
+                          dataKey="value"
+                          fill="var(--chart-1)"
+                          radius={[0, 4, 4, 0]}
                           cursor="pointer"
+                          label={{ position: "right", fontSize: 12, fill: "var(--muted-foreground)", formatter: (v: number) => v.toLocaleString() }}
                           onClick={(data) => {
                             openTranscriptModal({
                               lob: data.name,
@@ -421,13 +423,8 @@ export default function Dashboard() {
                               title: `${data.name} Calls`
                             });
                           }}
-                        >
-                          {pieData.map((_, index) => (
-                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                          ))}
-                        </Pie>
-                        <Tooltip formatter={(value: number) => value.toLocaleString()} />
-                      </PieChart>
+                        />
+                      </BarChart>
                     </ResponsiveContainer>
                   </ChartContainer>
                 </CardContent>
@@ -447,7 +444,31 @@ export default function Dashboard() {
                 </div>
               </CardHeader>
               <CardContent>
-                <Table>
+                <div className="md:hidden divide-y">
+                  {drivers.slice(0, 15).map((d, i) => (
+                    <div
+                      key={i}
+                      className="py-3 cursor-pointer active:bg-accent/50"
+                      {...pressable(() => openTranscriptModal({
+                        lob: d.LINE_OF_BUSINESS,
+                        segment: d.CUSTOMER_SEGMENT,
+                        title: `${d.LINE_OF_BUSINESS} - ${d.CUSTOMER_SEGMENT} Calls`
+                      }), `View calls: ${d.LINE_OF_BUSINESS}, ${d.PRODUCT_CATEGORY}, ${d.CUSTOMER_SEGMENT}`)}
+                    >
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p className="font-medium text-sm">{d.LINE_OF_BUSINESS} <span className="text-muted-foreground font-normal">· {d.PRODUCT_CATEGORY}</span></p>
+                        <p className="text-sm font-semibold tabular-nums shrink-0">{d.CALL_VOLUME?.toLocaleString()} calls</p>
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                        <Badge variant="secondary" className="text-[11px]">{d.CUSTOMER_SEGMENT}</Badge>
+                        <span>{d.CALLER_TYPE}</span>
+                        <span>Sentiment <span className={`font-medium ${sentimentClass(d.AVG_SENTIMENT)}`}>{d.AVG_SENTIMENT?.toFixed(2)}</span></span>
+                        <span>Resolved {d.RESOLUTION_RATE?.toFixed(1)}%</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <Table className="hidden md:table">
                   <TableHeader>
                     <TableRow>
                       <TableHead>Line of Business</TableHead>
@@ -458,7 +479,7 @@ export default function Dashboard() {
                       <TableHead className="text-right">
                         <div className="flex items-center justify-end gap-1">
                           Sentiment
-                          <span className="text-[9px] text-muted-foreground">(AI)</span>
+                          <span className="text-[11px] text-muted-foreground">(AI)</span>
                         </div>
                       </TableHead>
                       <TableHead className="text-right">Resolution</TableHead>
@@ -468,12 +489,12 @@ export default function Dashboard() {
                     {drivers.slice(0, 15).map((d, i) => (
                       <TableRow 
                         key={i} 
-                        className="cursor-pointer hover:bg-accent/50 transition-colors"
-                        onClick={() => openTranscriptModal({
+                        className="cursor-pointer hover:bg-accent/50 focus-visible:bg-accent/50 transition-colors"
+                        {...pressable(() => openTranscriptModal({
                           lob: d.LINE_OF_BUSINESS,
                           segment: d.CUSTOMER_SEGMENT,
                           title: `${d.LINE_OF_BUSINESS} - ${d.CUSTOMER_SEGMENT} Calls`
-                        })}
+                        }), `View calls: ${d.LINE_OF_BUSINESS}, ${d.PRODUCT_CATEGORY}, ${d.CUSTOMER_SEGMENT}`)}
                       >
                         <TableCell className="font-medium">{d.LINE_OF_BUSINESS}</TableCell>
                         <TableCell>{d.PRODUCT_CATEGORY}</TableCell>
@@ -554,7 +575,7 @@ export default function Dashboard() {
                         <ul className="space-y-2">
                           {insight.keyFindings.map((finding, i) => (
                             <li key={i} className="flex items-start gap-2 text-sm">
-                              <CheckCircle className="h-4 w-4 text-accent mt-0.5 shrink-0" />
+                              <CheckCircle className="h-4 w-4 text-good mt-0.5 shrink-0" />
                               {finding}
                             </li>
                           ))}

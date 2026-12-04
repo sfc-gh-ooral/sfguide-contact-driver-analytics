@@ -6,6 +6,12 @@
   <meta name="snowflake-source" content="cortex-agent-authored" />
   <title>Contact Driver Analytics: find what's driving repeat calls and escalations</title>
   <meta name="description" content="A Snowflake example on synthetic data: connect call drivers, sentiment, and escalations, drill into calls, and draft recommendations with Cortex AI functions." />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Contact Driver Analytics" />
+  <meta property="og:description" content="Find what drives repeat calls and escalations, on synthetic data, with Snowflake Cortex." />
+  <meta property="og:image" content="https://sfc-gh-ooral.github.io/sfguide-contact-driver-analytics/images/01-dashboard.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <script type="application/json" id="snowflake-report-metadata">
   {
     "generated": "2026-11-16",
@@ -34,7 +40,7 @@
       --heading: light-dark(#0f172a, #f8fafc);
       --border: light-dark(#e2e6ef, #2d3644);
       --accent: light-dark(#c2177c, #f05bb5);
-      --accent-2: light-dark(#0b7ea8, #4cc3ee);
+      --accent-2: light-dark(#096a8e, #4cc3ee);
       --warn-bg: light-dark(#fff7e6, #2a2110);
       --warn-border: light-dark(#f2c46d, #7a5a1c);
       --warn-text: light-dark(#6b4a05, #f5d48f);
@@ -47,6 +53,7 @@
     }
     a { color: var(--accent-2); }
     img { max-width: 100%; height: auto; display: block; }
+    p, li { text-wrap: pretty; }
     h1, h2, h3 { color: var(--heading); line-height: 1.25; }
     h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); margin: 0 0 12px; }
     h3 { font-size: 1.05rem; margin: 0 0 6px; }
@@ -87,6 +94,7 @@
     footer { padding: 28px 0 40px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
     footer .links a { margin-right: 16px; }
     @media (max-width: 560px) { nav a { margin: 0 12px 0 0; } }
+      .hero p.lead, section p, section li, figcaption, footer p { max-width: 56ch; }
   </style>
 </head>
 <body>
@@ -145,7 +153,7 @@
 
         <figure>
           <img src="images/01-dashboard.jpg" width="1600" height="1000" loading="lazy"
-            alt="Dashboard with KPI cards for the latest week (230 calls, average sentiment 0.17, 41 escalations, 15 minute average duration), a 13-week call volume line chart, and a pie chart of calls by line of business" />
+            alt="Dashboard with KPI cards for the latest week (230 calls, average sentiment 0.17, 41 escalations, 15 minute average duration), a 13-week call volume line chart, and a bar chart of calls by line of business" />
           <figcaption><strong>Dashboard.</strong> Latest-week KPIs and the 13-week trend come from the <code>V_TREND_SUMMARY</code> view; the line-of-business split comes from <code>V_CALL_DRIVER_ANALYSIS</code>. Sentiment is a per-transcript score from <span class="cap">SNOWFLAKE.CORTEX.SENTIMENT</span>. Every card, chart point, and slice opens the matching calls.</figcaption>
         </figure>
 

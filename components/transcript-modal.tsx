@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { pressable } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AiBadge } from "@/components/ui/cortex-badge";
@@ -21,7 +23,8 @@ import {
   TrendingDown,
   Minus,
   Brain,
-  Tags
+  Tags,
+  ChevronLeft
 } from "lucide-react";
 
 interface TranscriptModalProps {
@@ -131,15 +134,15 @@ export function TranscriptModal({ open, onOpenChange, filters, sample }: Transcr
             </div>
           ) : (
             <>
-              <ScrollArea className="h-[38%] shrink-0 border-b md:h-auto md:shrink md:w-[420px] md:min-w-[420px] md:border-b-0 md:border-r">
+              <ScrollArea className={`min-h-0 flex-1 md:flex-none md:h-auto md:w-[420px] md:min-w-[420px] md:border-r ${selectedTranscript ? "hidden md:block" : ""}`}>
                 <div className="p-2 space-y-1">
                   {transcripts.map((t) => (
                     <Card
                       key={t.CALL_ID}
-                      className={`cursor-pointer transition-all hover:bg-accent/50 ${
-                        selectedTranscript?.CALL_ID === t.CALL_ID ? "border-primary bg-accent" : ""
+                      className={`cursor-pointer transition-all hover:bg-muted ${
+                        selectedTranscript?.CALL_ID === t.CALL_ID ? "border-primary bg-primary/10" : ""
                       }`}
-                      onClick={() => setSelectedTranscript(t)}
+                      {...pressable(() => setSelectedTranscript(t), `Open ${t.CALL_ID}: ${t.CALL_REASON}`)}
                     >
                       <CardContent className="p-3">
                         <div className="flex items-start justify-between gap-2">
@@ -161,7 +164,7 @@ export function TranscriptModal({ open, onOpenChange, filters, sample }: Transcr
                           </div>
                           <Badge 
                             variant="outline" 
-                            className={`text-[10px] px-1.5 py-0 ${getSentimentColor(t.SENTIMENT_SCORE)}`}
+                            className={`text-[11px] px-1.5 py-0 ${getSentimentColor(t.SENTIMENT_SCORE)}`}
                           >
                             {getSentimentIcon(t.SENTIMENT_SCORE)}
                             <span className="ml-1">{t.SENTIMENT_SCORE.toFixed(2)}</span>
@@ -173,14 +176,17 @@ export function TranscriptModal({ open, onOpenChange, filters, sample }: Transcr
                 </div>
               </ScrollArea>
 
-              <div className="flex-1 min-w-0 min-h-0 flex flex-col overflow-y-auto md:overflow-hidden">
+              <div className={`flex-1 min-w-0 min-h-0 flex-col overflow-y-auto md:overflow-hidden md:flex ${selectedTranscript ? "flex" : "hidden"}`}>
                 {selectedTranscript ? (
                   <>
                     <div className="p-4 md:p-6 border-b bg-muted/30">
+                      <Button variant="ghost" size="sm" className="md:hidden -ml-2 mb-2 gap-1" onClick={() => setSelectedTranscript(null)}>
+                        <ChevronLeft className="h-4 w-4" /> All calls
+                      </Button>
                       <div className="flex flex-wrap md:flex-nowrap items-start justify-between gap-4">
-                        <div className="flex-1 min-w-0">
+                        <div className="w-full md:w-auto md:flex-1 min-w-0">
                           <h3 className="font-semibold text-lg flex items-center gap-2 flex-wrap">
-                            <span className="break-all">Call ID: {selectedTranscript.CALL_ID}</span>
+                            <span>Call ID: <span className="whitespace-nowrap">{selectedTranscript.CALL_ID}</span></span>
                             {selectedTranscript.ESCALATED && (
                               <Badge variant="destructive" className="text-xs shrink-0">
                                 <AlertTriangle className="h-3 w-3 mr-1" />
@@ -192,7 +198,7 @@ export function TranscriptModal({ open, onOpenChange, filters, sample }: Transcr
                             {selectedTranscript.CALL_DATE} at {selectedTranscript.CALL_TIME}
                           </p>
                         </div>
-                        <div className={`px-4 py-2 rounded-lg shrink-0 ${getSentimentColor(selectedTranscript.SENTIMENT_SCORE)}`}>
+                        <div className={`px-4 py-2 rounded-lg shrink-0 w-full md:w-auto ${getSentimentColor(selectedTranscript.SENTIMENT_SCORE)}`}>
                           <div className="flex items-center gap-1.5 text-sm font-medium justify-center">
                             {getSentimentIcon(selectedTranscript.SENTIMENT_SCORE)}
                             <span>{getSentimentLabel(selectedTranscript.SENTIMENT_SCORE)}</span>
@@ -200,7 +206,7 @@ export function TranscriptModal({ open, onOpenChange, filters, sample }: Transcr
                           <p className="text-xl font-bold text-center">
                             {selectedTranscript.SENTIMENT_SCORE.toFixed(3)}
                           </p>
-                          <p className="text-[10px] text-center opacity-70">
+                          <p className="text-[11px] text-center opacity-70">
                             {sample ? "sample (captured CORTEX.SENTIMENT)" : "via SNOWFLAKE.CORTEX.SENTIMENT"}
                           </p>
                         </div>
@@ -210,21 +216,21 @@ export function TranscriptModal({ open, onOpenChange, filters, sample }: Transcr
                         <div className="flex items-center gap-2">
                           <Building className="h-4 w-4 text-muted-foreground" />
                           <div>
-                            <p className="text-[10px] text-muted-foreground uppercase">Line of Business</p>
+                            <p className="text-[11px] text-muted-foreground uppercase">Line of Business</p>
                             <p className="text-sm font-medium">{selectedTranscript.LINE_OF_BUSINESS}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
                           <User className="h-4 w-4 text-muted-foreground" />
                           <div>
-                            <p className="text-[10px] text-muted-foreground uppercase">Segment</p>
+                            <p className="text-[11px] text-muted-foreground uppercase">Segment</p>
                             <p className="text-sm font-medium">{selectedTranscript.CUSTOMER_SEGMENT}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
                           <Clock className="h-4 w-4 text-muted-foreground" />
                           <div>
-                            <p className="text-[10px] text-muted-foreground uppercase">Duration</p>
+                            <p className="text-[11px] text-muted-foreground uppercase">Duration</p>
                             <p className="text-sm font-medium">{formatDuration(selectedTranscript.DURATION_SECONDS)}</p>
                           </div>
                         </div>
@@ -235,7 +241,7 @@ export function TranscriptModal({ open, onOpenChange, filters, sample }: Transcr
                             <AlertTriangle className="h-4 w-4 text-yellow-500" />
                           )}
                           <div>
-                            <p className="text-[10px] text-muted-foreground uppercase">Disposition</p>
+                            <p className="text-[11px] text-muted-foreground uppercase">Disposition</p>
                             <p className="text-sm font-medium">{selectedTranscript.CALL_DISPOSITION}</p>
                           </div>
                         </div>
@@ -273,7 +279,7 @@ export function TranscriptModal({ open, onOpenChange, filters, sample }: Transcr
                         <div className="bg-muted/30 rounded-lg p-6 leading-relaxed whitespace-pre-wrap font-mono text-sm">
                           {selectedTranscript.TRANSCRIPT}
                         </div>
-                        <p className="text-[10px] text-muted-foreground mt-2 text-center">
+                        <p className="text-[11px] text-muted-foreground mt-2 text-center">
                           Synthetic transcript. Sentiment, summary, and driver were computed once per transcript template in sql/setup.sql with SNOWFLAKE.CORTEX.SENTIMENT, AI_COMPLETE, and AI_CLASSIFY{sample ? " (captured outputs shown in Sample mode)" : ""}.
                         </p>
                       </div>

@@ -91,7 +91,7 @@ async function main() {
         });
         const page = await context.newPage();
         await page.goto(origin);
-        await page.getByText("Calls (latest week)").waitFor();
+        await page.getByText("Avg Duration").waitFor();
         await settle(page);
         if (shot.act) { await shot.act(page); await settle(page); }
         await page.screenshot({ path: out, type: "jpeg", quality });
