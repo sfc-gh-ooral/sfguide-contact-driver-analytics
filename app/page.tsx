@@ -635,7 +635,7 @@ export default function Dashboard() {
             {sample ? (
               <span>Data source: built-in synthetic sample data{HOSTED_EXAMPLE ? " (hosted example)" : ""}. Illustrative example; not production or regulatory advice.</span>
             ) : (
-              <span>Data source: CONTACT_DRIVER_EXAMPLE.ANALYTICS (synthetic) · AI: SNOWFLAKE.CORTEX.SENTIMENT, AI_CLASSIFY, and AI_COMPLETE ({model}) · Illustrative example; not production or regulatory advice.</span>
+              <span>Data source: CONTACT_DRIVER_EXAMPLE.ANALYTICS (synthetic) · AI: AI_COMPLETE ({model}) and AI_CLASSIFY · Illustrative example; not production or regulatory advice.</span>
             )}
           </div>
         </footer>

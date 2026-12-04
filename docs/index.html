@@ -153,20 +153,20 @@
 
         <figure>
           <img src="images/01-dashboard.jpg" width="1600" height="1000" loading="lazy"
-            alt="Dashboard with KPI cards for the latest week (230 calls, average sentiment 0.17, 41 escalations, 15 minute average duration), a 13-week call volume line chart, and a bar chart of calls by line of business" />
-          <figcaption><strong>Dashboard.</strong> Latest-week KPIs and the 13-week trend come from the <code>V_TREND_SUMMARY</code> view; the line-of-business split comes from <code>V_CALL_DRIVER_ANALYSIS</code>. Sentiment is a per-transcript score from <span class="cap">SNOWFLAKE.CORTEX.SENTIMENT</span>. Every card, chart point, and slice opens the matching calls.</figcaption>
+            alt="Dashboard with KPI cards for the latest week (230 calls, average sentiment 0.65, 41 escalations, 15 minute average duration), a 13-week call volume line chart, and a bar chart of calls by line of business" />
+          <figcaption><strong>Dashboard.</strong> Latest-week KPIs and the 13-week trend come from the <code>V_TREND_SUMMARY</code> view; the line-of-business split comes from <code>V_CALL_DRIVER_ANALYSIS</code>. Sentiment is a per-transcript score from -1 to 1, from <span class="cap">AI_COMPLETE</span> structured output. Every card, chart point, and slice opens the matching calls.</figcaption>
         </figure>
 
         <figure>
           <img src="images/02-contact-drivers.jpg" width="1600" height="1000" loading="lazy"
             alt="Top Contact Drivers table for the last 4 weeks with line of business, product, segment, caller type, call count, AI sentiment, and resolution rate" />
-          <figcaption><strong>Contact drivers.</strong> The last four weeks by line of business, product, segment, and caller type, with call volume, average sentiment from <span class="cap">SNOWFLAKE.CORTEX.SENTIMENT</span>, and resolution rate, read from <code>V_CALL_DRIVER_ANALYSIS</code>. Click a row to see its calls.</figcaption>
+          <figcaption><strong>Contact drivers.</strong> The last four weeks by line of business, product, segment, and caller type, with call volume, average sentiment scored by <span class="cap">AI_COMPLETE</span>, and resolution rate, read from <code>V_CALL_DRIVER_ANALYSIS</code>. Click a row to see its calls.</figcaption>
         </figure>
 
         <figure>
           <img src="images/03-call-detail.jpg" width="1600" height="1000" loading="lazy"
-            alt="Escalated calls list with a complaint call open, showing a negative sentiment score of -0.895, an AI driver label of Service complaint, an AI summary, and the full synthetic transcript" />
-          <figcaption><strong>Call drill-down.</strong> Escalated calls, with one complaint call open. The sentiment score comes from <span class="cap">SNOWFLAKE.CORTEX.SENTIMENT</span>, the two-sentence summary from <span class="cap">AI_COMPLETE</span>, and the driver label from <span class="cap">AI_CLASSIFY</span>, all computed once in <code>sql/setup.sql</code>. Sample mode shows outputs captured from a live run, labeled as samples.</figcaption>
+            alt="Escalated calls list with a complaint call open, showing a negative sentiment score of -1.000, an AI driver label of Service complaint, an AI summary, and the full synthetic transcript" />
+          <figcaption><strong>Call drill-down.</strong> Escalated calls, with one complaint call open. The sentiment score (structured output) and the two-sentence summary come from <span class="cap">AI_COMPLETE</span>, and the driver label from <span class="cap">AI_CLASSIFY</span>, all computed once in <code>sql/setup.sql</code>. Sample mode shows outputs captured from a live run, labeled as samples.</figcaption>
         </figure>
 
         <figure>
@@ -191,14 +191,14 @@
             <thead><tr><th>Step</th><th>What happens</th><th>Snowflake capability</th></tr></thead>
             <tbody>
               <tr><td>Generate</td><td>Setup creates 2,857 synthetic calls over 13 weeks from 10 fictional transcripts. A seeded hash makes the numbers identical on every run and identical to Sample mode.</td><td>SQL UDFs, <code>GENERATOR</code></td></tr>
-              <tr><td>Enrich</td><td>Each transcript gets a sentiment score, a two-sentence summary, and a contact-driver label, stored in <code>TRANSCRIPT_AI</code> and joined into <code>CALL_TRANSCRIPTS</code>.</td><td><code>SNOWFLAKE.CORTEX.SENTIMENT</code>, <code>AI_COMPLETE</code>, <code>AI_CLASSIFY</code></td></tr>
+              <tr><td>Enrich</td><td>Each transcript gets a sentiment score, a two-sentence summary, and a contact-driver label, stored in <code>TRANSCRIPT_AI</code> and joined into <code>CALL_TRANSCRIPTS</code>.</td><td><code>AI_COMPLETE</code>, <code>AI_CLASSIFY</code></td></tr>
               <tr><td>Aggregate</td><td>Two views roll calls up by week and by line of business, product, segment, and caller type.</td><td>Views</td></tr>
               <tr><td>Explain</td><td>On demand, the app totals the selected window and asks the model for a summary, findings, and recommendations in a fixed JSON shape. Request values are bind variables.</td><td><code>AI_COMPLETE</code> with <code>response_format</code></td></tr>
               <tr><td>Secure</td><td>The app connects as a read-only role with key-pair authentication; credentials never go to the browser.</td><td>Role-based access, <code>SNOWFLAKE.CORTEX_USER</code></td></tr>
             </tbody>
           </table>
         </div>
-        <p style="margin-top:14px">Docs: <a href="https://docs.snowflake.com/en/sql-reference/functions/sentiment-snowflake-cortex">SENTIMENT</a> ·
+        <p style="margin-top:14px">Docs: <a href="https://docs.snowflake.com/en/sql-reference/functions/ai_complete-structured-outputs">AI_COMPLETE structured outputs</a> ·
           <a href="https://docs.snowflake.com/en/sql-reference/functions/ai_classify">AI_CLASSIFY</a> ·
           <a href="https://docs.snowflake.com/en/sql-reference/functions/ai_complete">AI_COMPLETE</a> ·
           <a href="https://docs.snowflake.com/en/sql-reference/functions/ai_complete-structured-outputs">AI_COMPLETE structured outputs</a> ·
@@ -222,6 +222,7 @@ npm run dev</code></pre>
           <li>When you're done, run <code>sql/cleanup.sql</code> to drop the database, warehouse, and role.</li>
         </ol>
         <p>Full steps, the objects created, measured cost, and known limitations are in the <a href="https://github.com/sfc-gh-ooral/sfguide-contact-driver-analytics#live-mode-run-it-in-your-account">README</a>.</p>
+        <p>The architecture, KPI definitions, and how to adapt it with Cortex Code are in the <a href="https://github.com/sfc-gh-ooral/sfguide-contact-driver-analytics/blob/main/BUILD-GUIDE.md">build guide</a>.</p>
       </div>
     </section>
   </main>
