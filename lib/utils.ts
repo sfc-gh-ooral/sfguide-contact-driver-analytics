@@ -21,3 +21,17 @@ export function pressable(onActivate: () => void, label?: string) {
     },
   };
 }
+
+/** Keyboard and mouse activation for table rows. No role, so the cells stay readable to screen readers. */
+export function rowPressable(onActivate: () => void, _label?: string) {
+  return {
+    tabIndex: 0,
+    onClick: onActivate,
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onActivate();
+      }
+    },
+  };
+}
