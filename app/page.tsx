@@ -17,7 +17,7 @@ import { HOSTED_EXAMPLE, fetchDrivers as loadDrivers, fetchInsights, fetchSegmen
 import { getModeState, type ModeState } from "@/lib/mode";
 import type { Insight } from "@/lib/contact-data";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, BarChart, Bar, Tooltip } from "recharts";
-import { pressable } from "@/lib/utils";
+import { pressable, rowPressable } from "@/lib/utils";
 import { Phone, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, Sparkles, RefreshCw, Info, Brain, Zap, Database, ExternalLink, Clock } from "lucide-react";
 
 interface TrendData {
@@ -490,7 +490,7 @@ export default function Dashboard() {
                       <TableRow 
                         key={i} 
                         className="cursor-pointer hover:bg-accent/50 focus-visible:bg-accent/50 transition-colors"
-                        {...pressable(() => openTranscriptModal({
+                        {...rowPressable(() => openTranscriptModal({
                           lob: d.LINE_OF_BUSINESS,
                           segment: d.CUSTOMER_SEGMENT,
                           title: `${d.LINE_OF_BUSINESS} - ${d.CUSTOMER_SEGMENT} Calls`

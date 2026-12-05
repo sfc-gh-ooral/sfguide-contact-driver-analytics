@@ -5,12 +5,14 @@
 import { Database, FlaskConical, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getModeState, HOSTED_EXAMPLE, setPreferredMode, type ModeState } from "@/lib/mode";
+import { useDialogKeys } from "@/lib/use-dialog-keys";
 
 const REPO = "https://github.com/sfc-gh-ooral/sfguide-contact-driver-analytics";
 
 export function ModeChip() {
   const [state, setState] = useState<ModeState>();
   const [help, setHelp] = useState(false);
+  useDialogKeys(help, () => setHelp(false));
 
   useEffect(() => { getModeState().then(setState); }, []);
   if (!state) return null;
