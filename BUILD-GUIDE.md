@@ -25,7 +25,7 @@ flowchart LR
   subgraph sf [Snowflake: CONTACT_DRIVER_EXAMPLE.ANALYTICS]
     gen --> calls[CALLS]
     tmpl --> tt[TRANSCRIPT_TEMPLATES]
-    tt --> ai[TRANSCRIPT_AI: SENTIMENT, AI_COMPLETE, AI_CLASSIFY]
+    tt --> ai[TRANSCRIPT_AI: AI_COMPLETE (score, summary), AI_CLASSIFY]
     calls --> ct[CALL_TRANSCRIPTS]
     tt --> ct
     ai --> ct
@@ -67,7 +67,7 @@ flowchart LR
 | KPI | Definition | Formula | Source | Screen | On the synthetic data |
 |---|---|---|---|---|---|
 | Calls | Calls handled in the period | `COUNT(*)` | `V_TREND_SUMMARY`, `V_CALL_DRIVER_ANALYSIS` | KPI cards and trend, Contact drivers | 2,857 over 13 weeks |
-| Average sentiment | Mean Cortex sentiment, -1 to 1 | `AVG(SENTIMENT_SCORE)` | `V_TREND_SUMMARY`, `V_CALL_DRIVER_ANALYSIS` | KPI cards, Contact drivers | — |
+| Average sentiment | Mean AI_COMPLETE sentiment score, -1 to 1 | `AVG(SENTIMENT_SCORE)` | `V_TREND_SUMMARY`, `V_CALL_DRIVER_ANALYSIS` | KPI cards, Contact drivers | — |
 | Escalations | Calls marked escalated | `COUNT_IF(ESCALATED)` | `V_TREND_SUMMARY`, `V_CALL_DRIVER_ANALYSIS` | KPI cards, Contact drivers | — |
 | Escalation rate | Escalated share of calls | `COUNT_IF(ESCALATED) * 100 / COUNT(*)` | `V_TREND_SUMMARY`; by call reason from `CALL_TRANSCRIPTS` | KPI cards, AI Insights | Past month: Complaint 72.3%, Technical Support about 30% |
 | Average duration | Mean call length | `AVG(DURATION_SECONDS)` | `V_TREND_SUMMARY`, `V_CALL_DRIVER_ANALYSIS` | KPI cards, Contact drivers | — |

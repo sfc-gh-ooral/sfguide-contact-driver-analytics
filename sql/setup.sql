@@ -445,14 +445,15 @@ FROM shaped;
 CREATE OR REPLACE TABLE TRANSCRIPT_AI COMMENT = 'Cortex AI outputs per transcript template' AS
 SELECT
   TEMPLATE_ID,
-  -- Sentiment score from -1 (very negative) to 1 (very positive), as structured output.
-  AI_COMPLETE(
+  -- Sentiment score from -1 (very negative) to 1 (very positive), as structured output,
+  -- clamped to that range (the schema can't bound a FLOAT). NULL if a row fails.
+  LEAST(GREATEST(AI_COMPLETE(
     model => 'llama3.3-70b',
     prompt => 'Rate the overall caller sentiment in this contact-center call, from -1.0 (very negative) to 1.0 (very positive). '
       || 'Weigh how the caller felt during the call, not only how it ended.\n\n' || TRANSCRIPT,
     model_parameters => {'temperature': 0},
     response_format => TYPE OBJECT(score FLOAT)
-  ):score::FLOAT AS SENTIMENT_SCORE,
+  ):score::FLOAT, -1), 1) AS SENTIMENT_SCORE,
   -- Two-sentence supervisor summary.
   AI_COMPLETE(
     'llama3.3-70b',

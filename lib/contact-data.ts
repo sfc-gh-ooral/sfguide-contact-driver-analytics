@@ -52,7 +52,7 @@ export interface Transcript {
   CALL_REASON: string;
   CUSTOMER_SEGMENT: string;
   TRANSCRIPT: string;
-  SENTIMENT_SCORE: number;
+  SENTIMENT_SCORE: number | null;
   AI_SUMMARY: string;
   AI_DRIVER: string;
   ESCALATED: boolean;
