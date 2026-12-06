@@ -81,19 +81,23 @@ export function TranscriptModal({ open, onOpenChange, filters, sample }: Transcr
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
-  const getSentimentColor = (score: number) => {
+  // AI_COMPLETE returns NULL for a row it failed to score; show it as unscored.
+  const getSentimentColor = (score: number | null) => {
+    if (score == null) return "text-muted-foreground bg-muted";
     if (score >= 0.3) return "text-green-600 bg-green-50 dark:bg-green-950/40 dark:text-green-300";
     if (score <= -0.3) return "text-red-600 bg-red-50 dark:bg-red-950/40 dark:text-red-300";
     return "text-yellow-700 bg-yellow-50 dark:bg-yellow-950/40 dark:text-yellow-300";
   };
 
-  const getSentimentIcon = (score: number) => {
+  const getSentimentIcon = (score: number | null) => {
+    if (score == null) return <Minus className="h-3 w-3" />;
     if (score >= 0.3) return <TrendingUp className="h-3 w-3" />;
     if (score <= -0.3) return <TrendingDown className="h-3 w-3" />;
     return <Minus className="h-3 w-3" />;
   };
 
-  const getSentimentLabel = (score: number) => {
+  const getSentimentLabel = (score: number | null) => {
+    if (score == null) return "Not scored";
     if (score >= 0.3) return "Positive";
     if (score <= -0.3) return "Negative";
     return "Neutral";
@@ -167,7 +171,7 @@ export function TranscriptModal({ open, onOpenChange, filters, sample }: Transcr
                             className={`text-[11px] px-1.5 py-0 ${getSentimentColor(t.SENTIMENT_SCORE)}`}
                           >
                             {getSentimentIcon(t.SENTIMENT_SCORE)}
-                            <span className="ml-1">{t.SENTIMENT_SCORE.toFixed(2)}</span>
+                            <span className="ml-1">{t.SENTIMENT_SCORE?.toFixed(2) ?? "n/a"}</span>
                           </Badge>
                         </div>
                       </CardContent>
@@ -204,7 +208,7 @@ export function TranscriptModal({ open, onOpenChange, filters, sample }: Transcr
                             <span>{getSentimentLabel(selectedTranscript.SENTIMENT_SCORE)}</span>
                           </div>
                           <p className="text-xl font-bold text-center">
-                            {selectedTranscript.SENTIMENT_SCORE.toFixed(3)}
+                            {selectedTranscript.SENTIMENT_SCORE?.toFixed(3) ?? "n/a"}
                           </p>
                           <p className="text-[11px] text-center opacity-70">
                             {sample ? "sample (captured AI_COMPLETE score)" : "via AI_COMPLETE score"}
