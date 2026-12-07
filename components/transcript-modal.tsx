@@ -167,7 +167,7 @@ export function TranscriptModal({ open, onOpenChange, filters, sample }: Transcr
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs text-muted-foreground">
+                              <span className="font-mono text-xs text-muted-foreground whitespace-nowrap">
                                 {t.CALL_ID}
                               </span>
                               {t.ESCALATED && (
