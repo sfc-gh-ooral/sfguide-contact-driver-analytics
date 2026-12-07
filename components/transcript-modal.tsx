@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -46,6 +46,12 @@ export function TranscriptModal({ open, onOpenChange, filters, sample }: Transcr
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedTranscript, setSelectedTranscript] = useState<Transcript | null>(null);
+  // The dialog is opened from cards and rows, not a Radix DialogTrigger, so Radix has no
+  // trigger to refocus on close. Record the opener before Radix moves focus into the dialog.
+  const openerRef = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (open) openerRef.current = document.activeElement as HTMLElement | null;
+  }, [open]);
 
   useEffect(() => {
     if (open) {
@@ -105,7 +111,16 @@ export function TranscriptModal({ open, onOpenChange, filters, sample }: Transcr
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[95vw] w-[1400px] h-[90vh] flex flex-col p-0">
+      <DialogContent
+        className="max-w-[95vw] w-[1400px] h-[90vh] flex flex-col p-0"
+        onCloseAutoFocus={(e) => {
+          const opener = openerRef.current;
+          if (opener?.isConnected) {
+            e.preventDefault();
+            opener.focus();
+          }
+        }}
+      >
         <DialogHeader className="px-4 md:px-6 py-4 border-b">
           <div className="flex flex-wrap items-center justify-between gap-2 pr-6 md:pr-0">
             <div>
