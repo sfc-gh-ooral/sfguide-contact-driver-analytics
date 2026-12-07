@@ -390,6 +390,15 @@ export default function Dashboard() {
                       </LineChart>
                     </ResponsiveContainer>
                   </ChartContainer>
+                  <ul aria-label="Weekly call volume, open calls" className="sr-only focus-within:not-sr-only focus-within:w-full mt-2 flex flex-wrap gap-2">
+                    {trends.map((t) => (
+                      <li key={t.WEEK_START}>
+                        <Button variant="outline" size="sm" onClick={() => openTranscriptModal({ week: t.WEEK_START, lob: selectedLob, segment: selectedSegment, title: `Calls for week of ${t.WEEK_START}` })}>
+                          {t.WEEK_START}: {t.TOTAL_CALLS.toLocaleString()} calls
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
                 </CardContent>
               </Card>
 
@@ -402,7 +411,7 @@ export default function Dashboard() {
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent className="flex items-center justify-center">
+                <CardContent className="flex flex-col items-center justify-center">
                   <ChartContainer config={{}} className="h-72 w-full aspect-auto">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={pieData} layout="vertical" margin={{ top: 4, right: 40, bottom: 4, left: 0 }}>
@@ -427,6 +436,15 @@ export default function Dashboard() {
                       </BarChart>
                     </ResponsiveContainer>
                   </ChartContainer>
+                  <ul aria-label="Calls by line of business, open calls" className="sr-only focus-within:not-sr-only focus-within:w-full mt-2 flex flex-wrap gap-2">
+                    {pieData.map((d) => (
+                      <li key={d.name}>
+                        <Button variant="outline" size="sm" onClick={() => openTranscriptModal({ lob: d.name, segment: selectedSegment, title: `${d.name} Calls` })}>
+                          {d.name}: {d.value.toLocaleString()} calls
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
                 </CardContent>
               </Card>
             </div>
